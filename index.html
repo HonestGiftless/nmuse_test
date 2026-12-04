@@ -180,7 +180,8 @@ $('#save').onclick=async()=>{
   $('#save').textContent='…';
   try{
     const blob=await (await fetch(streamUrl(t))).blob();
-    await store('readwrite',s=>s.put({id:t.id,meta:t,blob,lyrics:t._ly||await fetchLyrics(t)}));
+    const lyrics=t._ly||await fetchLyrics(t);
+    await store('readwrite',s=>s.put({id:t.id,meta:t,blob,lyrics}));
     savedIds.add(t.id);$('#save').style.color='var(--ac)';
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
   }catch{tg?tg.showAlert('Не удалось скачать'):alert('Не удалось скачать')}
