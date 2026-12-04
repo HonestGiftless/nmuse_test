@@ -76,6 +76,8 @@ h2{font-size:18px;padding:16px 8px 4px}
 <audio id="au" preload="auto"></audio>
 
 <script>
+(()=>{
+
 const $=s=>document.querySelector(s), tg=window.Telegram&&Telegram.WebApp, au=$('#au'), APP='tgmusic', API='https://api.audius.co/v1';
 if(tg){tg.ready();tg.expand()}
 const enc=encodeURIComponent, fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
@@ -94,7 +96,7 @@ const ok=x=>x.is_streamable!==false, GENRES=['Hip-Hop/Rap','Electronic','Pop','R
 const offline=()=>{$('#list').innerHTML='<div class="msg">Нет интернета. Откройте «Скачано».</div>'};
 function hist(){try{return JSON.parse(localStorage.getItem('tmh'))||{g:{},a:{}}}catch{return{g:{},a:{}}}}
 function bump(t){try{const h=hist();if(t.genre)h.g[t.genre]=(h.g[t.genre]||0)+1;h.a[t.artist]=(h.a[t.artist]||0)+1;localStorage.setItem('tmh',JSON.stringify(h))}catch{}}
-const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+const topKeys=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
 function chips(g){const c=$('#chips');c.style.display='flex';c.innerHTML='';
   GENRES.forEach(n=>{const b=document.createElement('button');b.textContent=n;if(n===g)b.className='on';b.onclick=()=>g===n?home():genre(n);c.append(b)})}
 async function genre(g){chips(g);$('#list').innerHTML='<div class="msg">Загружаю…</div>';
@@ -102,7 +104,7 @@ async function genre(g){chips(g);$('#list').innerHTML='<div class="msg">Загр
 async function home(){
   chips('');$('#list').innerHTML='<div class="msg">Загружаю…</div>';
   try{
-    const gs=top(hist().g).slice(0,2);
+    const gs=topKeys(hist().g).slice(0,2);
     const [tr,...rc]=await Promise.all([get('/tracks/trending?time=week&limit=25'),...gs.map(g=>get(`/tracks/trending?genre=${enc(g)}&time=month&limit=12`))]);
     const trend=tr.data.filter(ok).map(mapT), seen=new Set(trend.map(t=>t.id)), rec=[];
     rc.forEach(r=>r.data.filter(ok).map(mapT).forEach(t=>{if(!seen.has(t.id)){seen.add(t.id);rec.push(t)}}));
@@ -202,6 +204,8 @@ let to;$('#q').oninput=e=>{clearTimeout(to);to=setTimeout(()=>{tab=1;$('#n1').cl
 allSaved();search('');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!navigator.onLine)$('#n2').click();
+
+})();
 </script>
 </body>
 </html>
